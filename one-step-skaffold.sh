@@ -138,7 +138,9 @@ preflight() {
     command -v "$bin" >/dev/null 2>&1 || die "'$bin' is not on PATH"
   done
 
-  kubectl config get-contexts -o name 2>/dev/null | grep -qx "$KUBECONTEXT" \
+  # Not grep -q: it exits on the first match, kubectl can then die of SIGPIPE,
+  # and pipefail turns that into a false "not found".
+  kubectl config get-contexts -o name 2>/dev/null | grep -x "$KUBECONTEXT" >/dev/null \
     || die "kubecontext '$KUBECONTEXT' not found; run 'gcloud container clusters get-credentials ...' first"
 
   kc get namespace "$NAMESPACE" >/dev/null 2>&1 \
